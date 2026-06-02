@@ -1,23 +1,28 @@
 package net.trafficlunar.optionsprofiles.profiles.loaders;
 
-import me.flashyreese.mods.sodiumextra.client.config.SodiumExtraGameOptions;
-import net.caffeinemc.mods.sodium.client.render.chunk.DeferMode;
-import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.QuadSplittingMode;
-import net.trafficlunar.optionsprofiles.OptionsProfilesMod;
+import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.caffeinemc.mods.sodium.client.SodiumClientMod;
-import net.caffeinemc.mods.sodium.client.gui.SodiumGameOptions;
+import net.caffeinemc.mods.sodium.client.gui.SodiumOptions;
+import net.caffeinemc.mods.sodium.client.render.chunk.DeferMode;
+import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.QuadSplittingMode;
+import net.trafficlunar.optionsprofiles.OptionsProfilesMod;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.nio.file.Path;
 
 public class SodiumLoader {
+    private static final Gson GSON = new GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .excludeFieldsWithModifiers(Modifier.PRIVATE)
+            .create();
+
     public static void load(Path file) {
         try (FileReader reader = new FileReader(file.toFile())) {
-            Gson gson = new GsonBuilder().create();
-            Configuration configuration = gson.fromJson(reader, Configuration.class);
+            Configuration configuration = GSON.fromJson(reader, Configuration.class);
 
             apply(configuration);
         } catch (IOException e) {
@@ -26,31 +31,32 @@ public class SodiumLoader {
     }
 
     private static void apply(Configuration configuration) {
-        SodiumExtraGameOptions
-        SodiumClientMod.options().quality.weatherQuality = SodiumGameOptions.WeatherQuality.valueOf(configuration.quality.weather_quality);
-        SodiumClientMod.options().quality.leavesQuality = SodiumGameOptions.LeavesQuality.valueOf(configuration.quality.leaves_quality);
-        SodiumClientMod.options().quality.enableVignette = configuration.quality.enable_vignette;
+        SodiumOptions options = SodiumClientMod.options();
 
-        SodiumClientMod.options().advanced.enableMemoryTracing = configuration.advanced.enable_memory_tracing;
-        SodiumClientMod.options().advanced.useAdvancedStagingBuffers = configuration.advanced.use_advanced_staging_buffers;
-        SodiumClientMod.options().advanced.cpuRenderAheadLimit = configuration.advanced.cpu_render_ahead_limit;
+        options.quality.hiddenFluidCulling = configuration.quality.hidden_fluid_culling;
+        options.quality.improvedFluidShaping = configuration.quality.improved_fluid_shaping;
 
-        SodiumClientMod.options().performance.chunkBuilderThreads = configuration.performance.chunk_builder_threads;
-        SodiumClientMod.options().performance.chunkBuildDeferMode = configuration.performance.chunk_build_defer_mode;
-        SodiumClientMod.options().performance.animateOnlyVisibleTextures = configuration.performance.animate_only_visible_textures;
-        SodiumClientMod.options().performance.useEntityCulling = configuration.performance.use_entity_culling;
-        SodiumClientMod.options().performance.useFogOcclusion = configuration.performance.use_fog_occlusion;
-        SodiumClientMod.options().performance.useBlockFaceCulling = configuration.performance.use_block_face_culling;
-        SodiumClientMod.options().performance.useNoErrorGLContext = configuration.performance.use_no_error_g_l_context;
-        SodiumClientMod.options().performance.quadSplittingMode = configuration.performance.quad_splitting_mode;
+        options.advanced.enableMemoryTracing = configuration.advanced.enable_memory_tracing;
+        options.advanced.useAdvancedStagingBuffers = configuration.advanced.use_advanced_staging_buffers;
+        options.advanced.cpuRenderAheadLimit = configuration.advanced.cpu_render_ahead_limit;
 
-        SodiumClientMod.options().notifications.hasClearedDonationButton = configuration.notifications.has_cleared_donation_button;
-        SodiumClientMod.options().notifications.hasSeenDonationPrompt = configuration.notifications.has_seen_donation_prompt;
+        options.performance.chunkBuilderThreads = configuration.performance.chunk_builder_threads;
+        options.performance.chunkBuildDeferMode = configuration.performance.chunk_build_defer_mode;
+        options.performance.animateOnlyVisibleTextures = configuration.performance.animate_only_visible_textures;
+        options.performance.useEntityCulling = configuration.performance.use_entity_culling;
+        options.performance.useFogOcclusion = configuration.performance.use_fog_occlusion;
+        options.performance.useBlockFaceCulling = configuration.performance.use_block_face_culling;
+        options.performance.useNoErrorGLContext = configuration.performance.use_no_error_g_l_context;
+        options.performance.quadSplittingMode = configuration.performance.quad_splitting_mode;
 
-        SodiumClientMod.options().debug.terrainSortingEnabled = configuration.debug.terrain_sorting_enabled;
+        options.notifications.hasClearedDonationButton = configuration.notifications.has_cleared_donation_button;
+        options.notifications.hasSeenDonationPrompt = configuration.notifications.has_seen_donation_prompt;
+        options.notifications.hasEditedFullscreenOption = configuration.notifications.has_edited_fullscreen_option;
+
+        options.debug.terrainSortingEnabled = configuration.debug.terrain_sorting_enabled;
 
         try {
-            SodiumGameOptions.writeToDisk(SodiumClientMod.options());
+            SodiumOptions.writeToDisk(options);
         } catch (IOException e) {
             OptionsProfilesMod.LOGGER.error("An error occurred when loading Sodium's configuration", e);
         }
@@ -64,9 +70,8 @@ public class SodiumLoader {
         public Debug debug;
 
         public static class Quality {
-            public String weather_quality;
-            public String leaves_quality;
-            public boolean enable_vignette;
+            public boolean hidden_fluid_culling;
+            public boolean improved_fluid_shaping;
         }
 
         public static class Advanced {
@@ -89,6 +94,7 @@ public class SodiumLoader {
         public static class Notifications {
             public boolean has_cleared_donation_button;
             public boolean has_seen_donation_prompt;
+            public boolean has_edited_fullscreen_option;
         }
 
         public static class Debug {

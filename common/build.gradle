@@ -18,12 +18,11 @@ dependencies {
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
 
-    // Mod implementations
-    implementation "maven.modrinth:sodium:mc26.1-0.8.7-fabric"             // Sodium
-    implementation "maven.modrinth:sodium-extra:mc26.1-0.8.5+fabric"       // Sodium Extra
-    implementation "maven.modrinth:iris:1.10.8+26.1-fabric"                // Iris
-    implementation "maven.modrinth:distanthorizons:2.4.5-b-1.21.11"        // Distant Horizons
-    implementation "maven.modrinth:controlify:3.0.0-beta.3"                // Controlify
+    // Optional mods (compile-only; loader modules also declare these for merged compilation)
+    compileOnly "maven.modrinth:sodium:${sodium_fabric_version}"
+    compileOnly "maven.modrinth:sodium-extra:${sodium_extra_fabric_version}"
+    compileOnly "maven.modrinth:iris:${iris_fabric_version}"
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_fabric_version}"
 }
 
 configurations {
