@@ -3,10 +3,10 @@ package net.trafficlunar.optionsprofiles.profiles.loaders;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import me.flashyreese.mods.sodiumextra.client.SodiumExtraClientMod;
-import me.flashyreese.mods.sodiumextra.client.gui.FogTypeConfig;
-import me.flashyreese.mods.sodiumextra.client.gui.SodiumExtraGameOptions;
-import me.flashyreese.mods.sodiumextra.common.util.ResourceLocationSerializer;
-import net.minecraft.resources.ResourceLocation;
+import me.flashyreese.mods.sodiumextra.client.config.FogTypeConfig;
+import me.flashyreese.mods.sodiumextra.client.config.SodiumExtraGameOptions;
+import me.flashyreese.mods.sodiumextra.common.util.IdentifierSerializer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.FogType;
 import net.trafficlunar.optionsprofiles.OptionsProfilesMod;
 
@@ -19,7 +19,7 @@ import java.util.Map;
 public class SodiumExtraLoader {
     public static void load(Path file) {
         try (FileReader reader = new FileReader(file.toFile())) {
-            Gson gson = new GsonBuilder().registerTypeAdapter(ResourceLocation.class, new ResourceLocationSerializer()).create();
+            Gson gson = new GsonBuilder().registerTypeAdapter(Identifier.class, new IdentifierSerializer()).create();
             Configuration configuration = gson.fromJson(reader, Configuration.class);
 
             apply(configuration);
@@ -64,11 +64,6 @@ public class SodiumExtraLoader {
         SodiumExtraClientMod.options().renderSettings.itemFrameNameTag = configuration.render_settings.item_frame_name_tag;
         SodiumExtraClientMod.options().renderSettings.playerNameTag = configuration.render_settings.player_name_tag;
 
-        SodiumExtraClientMod.options().extraSettings.overlayCorner = SodiumExtraGameOptions.OverlayCorner.valueOf(configuration.extra_settings.overlay_corner);
-        SodiumExtraClientMod.options().extraSettings.textContrast = SodiumExtraGameOptions.TextContrast.valueOf(configuration.extra_settings.text_contrast);
-        SodiumExtraClientMod.options().extraSettings.showFps = configuration.extra_settings.show_fps;
-        SodiumExtraClientMod.options().extraSettings.showFPSExtended = configuration.extra_settings.show_f_p_s_extended;
-        SodiumExtraClientMod.options().extraSettings.showCoords = configuration.extra_settings.show_coords;
         SodiumExtraClientMod.options().extraSettings.reduceResolutionOnMac = configuration.extra_settings.reduce_resolution_on_mac;
         SodiumExtraClientMod.options().extraSettings.useAdaptiveSync = configuration.extra_settings.use_adaptive_sync;
         SodiumExtraClientMod.options().extraSettings.cloudHeight = configuration.extra_settings.cloud_height;
@@ -107,7 +102,7 @@ public class SodiumExtraLoader {
             public boolean rain_splash;
             public boolean block_break;
             public boolean block_breaking;
-            public Map<ResourceLocation, Boolean> other;
+            public Map<Identifier, Boolean> other;
         }
 
         public static class DetailSettings {
@@ -136,11 +131,6 @@ public class SodiumExtraLoader {
         }
 
         public static class ExtraSettings {
-            public String overlay_corner;
-            public String text_contrast;
-            public boolean show_fps;
-            public boolean show_f_p_s_extended;
-            public boolean show_coords;
             public boolean reduce_resolution_on_mac;
             public boolean use_adaptive_sync;
             public int cloud_height;
